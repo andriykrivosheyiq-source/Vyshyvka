@@ -5,7 +5,11 @@
    тільки B2C»; «днем, який натиснув» (фіксація акаунт-менеджера).
      — штуки (`u.qty`) за `u.confirmed {at, by}`, тій людині й того дня;
      — кожна позиція раз (перед і спина на одній речі — одна);
-     — не рахуємо DTF, позиції без фіксації, відмови, чернетки, B2B, поза періодом;
+     — не рахуємо позиції без фіксації, чернетки, B2B, поза періодом;
+     — 30.11 (Андрій: «головне — у штуках… DTF теж рахуємо… якщо передали, то
+       передали… тільки мені, власнику»): DTF і відмова після фіксації
+       рахуються; блок бачить лише власник; дні / тижні / місяці; у людини —
+       штуки, замовлення, позиції, днів, штук за день і на замовлення;
      — «Усі»: дні × люди, разом; людина — лише її, номери кнопками в картку;
      — імена, не пошти (профіль головніший за Команду);
      — «Скопіювати таблицю» — текстом з табуляціями;
@@ -148,31 +152,59 @@ const R = await p.evaluate(async () => {
   r.back = box.querySelector('[data-anp-who]').value;
   box.querySelector('[data-anp-copy]').click();
   r.copyAll = window.__anpCopied || '';
+  /* Тижні й місяці — ті самі штуки, інші рядки. */
+  const sum = () => [...box.querySelectorAll('tbody tr')].reduce((a, tr) => a + (+((tr.children[tr.children.length - 3] || {}).textContent) || 0), 0);
+  box.querySelector('[data-anp-by="week"]').click();
+  r.week = { head: tbl()[0][0], first: (tbl()[1] || [])[0] || '', sum: sum(), on: (box.querySelector('[data-anp-by].on') || {}).textContent };
+  box.querySelector('[data-anp-by="month"]').click();
+  r.month = { head: tbl()[0][0], rows: box.querySelectorAll('tbody tr').length, sum: sum() };
+  box.querySelector('[data-anp-by="day"]').click();
+  r.dayAgain = tbl()[0][0];
   r.writes = пише + (window.__UPDATES || []).length - upd0;
+  /* Не власник — блоку немає. */
+  const роль = window.myRole;
+  window.myRole = () => 'managerb2c';
+  renderAnProd(['2020-01-01']);
+  r.notOwner = { html: box.innerHTML, hidden: !!(box.closest('.anp-card') || {}).hidden };
+  window.myRole = роль;
   /* Порожній період. */
   renderAnProd(['2020-01-01']);
   r.empty = box.textContent;
+  r.shownAgain = !(box.closest('.anp-card') || {}).hidden;
   return r;
 });
 console.log('   ' + JSON.stringify(R.all));
-console.log('═══ 1. УСІ: ДНІ × ЛЮДИ ═══');
-ok(R.visible, 'блок «Передано у виробництво» у вкладці «Аналітика B2C»', 'блоку не видно');
-ok(JSON.stringify(R.all[0]) === JSON.stringify(['День','Аня','Богдана Сам','Разом','Позицій','Замовлення']),
-  'колонки — імена (профіль головніший за Команду), не пошти', JSON.stringify(R.all[0]));
+console.log('═══ 1. УСІ: ДНІ × ЛЮДИ, У ШТУКАХ ═══');
+ok(R.visible, 'блок «Передано у виробництво» у вкладці «Аналітика B2C» (власник)', 'блоку не видно');
+ok(JSON.stringify(R.all[0]) === JSON.stringify(['День','Аня, шт','Богдана Сам, шт','Разом, шт','Позицій','Замовлення']),
+  'колонки — імена зі «шт» (профіль головніший за Команду), не пошти', JSON.stringify(R.all[0]));
 const d1 = R.all[1], d2 = R.all[2], tot = R.all[R.all.length - 1];
-ok(d1 && d1[1] === '3' && d1[2] === '2' && d1[3] === '5' && d1[4] === '2' && d1[5] === '#2000101',
-  'вчора: Аня 3 шт (перед і спина — одна позиція), Богдана 2; без DTF, без нефіксованої, без відмови й чернетки', JSON.stringify(d1));
+ok(d1 && d1[1] === '17' && d1[2] === '2' && d1[3] === '19' && d1[4] === '4' && d1[5] === '#2000101#2000103',
+  'вчора: Аня 3 (перед і спина — одна позиція) + 5 DTF + 9 у замовленні, що потім пішло у відмову = 17 шт; Богдана 2; без нефіксованої й чернетки', JSON.stringify(d1));
 ok(d2 && d2[1] === '4' && d2[3] === '4' && d2[5] === '#2000102', 'позавчора: Аня 4 шт; фіксація поза періодом не рахується', JSON.stringify(d2));
-ok(R.all.length === 4 && tot[0] === 'Разом' && tot[1] === '7' && tot[2] === '2' && tot[3] === '9' && tot[4] === '3', 'разом: 7 + 2 = 9 шт, 3 позиції; B2B не рахується', JSON.stringify(tot));
-ok(R.chips.length === 2 && /Аня7 шт2 поз/.test(R.chips[0]) && R.opts.join('|') === 'Усі|Аня · 7 шт|Богдана Сам · 2 шт', 'вибір працівника: «Усі» і кожна людина з підсумком', JSON.stringify([R.chips, R.opts]));
+ok(R.all.length === 4 && tot[0] === 'Разом' && tot[1] === '21' && tot[2] === '2' && tot[3] === '23' && tot[4] === '5', 'разом: 21 + 2 = 23 шт, 5 позицій; B2B не рахується', JSON.stringify(tot));
+ok(R.chips.length === 2 && /^Аня21 шт3 замовл\. · 4 поз\.2 дн\. · ≈10,5 шт\/день · 7 шт\/замовл\.$/.test(R.chips[0]) &&
+   /^Богдана Сам2 шт1 замовл\. · 1 поз\.1 дн\. · ≈2 шт\/день · 2 шт\/замовл\.$/.test(R.chips[1]) &&
+   R.opts.join('|') === 'Усі|Аня · 21 шт|Богдана Сам · 2 шт',
+  'у кожної людини: штуки, замовлення, позиції, днів, штук за день і на замовлення', JSON.stringify([R.chips, R.opts]));
 
 console.log('═══ 2. ОДНА ЛЮДИНА, НОМЕРИ — У КАРТКУ ═══');
-ok(JSON.stringify(R.one[0]) === JSON.stringify(['День','Штук','Позицій','Замовлення']) && R.one[1][1] === '3' && R.one[2][1] === '4' && R.one[3][1] === '7',
+ok(JSON.stringify(R.one[0]) === JSON.stringify(['День','Штук','Позицій','Замовлення']) && R.one[1][1] === '17' && R.one[2][1] === '4' && R.one[3][1] === '21',
   'обрали Аню — лише її штуки по днях і разом', JSON.stringify(R.one));
-ok(R.nos.join() === '#2000101,#2000102' && R.opened === '5000101', 'номер замовлення — кнопка, відкриває картку', JSON.stringify([R.nos, R.opened]));
-ok(/^Передано у виробництво · Аня · /.test(R.copy1) && R.copy1.split('\n')[1] === 'День\tШтук\tПозицій\tЗамовлення' && /\t3\t1\t#2000101$/m.test(R.copy1),
-  '«Скопіювати таблицю» — рядки з табуляціями', JSON.stringify(R.copy1));
-ok(R.back === '' && /Аня\tБогдана Сам\tРазом/.test(R.copyAll) && /^Разом\t7\t2\t9\t3\t$/m.test(R.copyAll), 'ще раз на ту саму людину — знову «Усі»; копія з усіма', JSON.stringify(R.copyAll));
+ok(R.nos.join() === '#2000101,#2000103,#2000102' && R.opened === '5000101', 'номер замовлення — кнопка, відкриває картку', JSON.stringify([R.nos, R.opened]));
+ok(/^Передано у виробництво · Аня · /.test(R.copy1) && R.copy1.split('\n')[1] === 'День\tШтук\tПозицій\tЗамовлення' && /\t17\t3\t#2000101 #2000103$/m.test(R.copy1) &&
+   /^Аня\t21 шт\t3 замовл\.\t4 поз\.\t2 дн\.\t10,5 шт\/день\t7 шт\/замовл\.$/m.test(R.copy1),
+  '«Скопіювати таблицю» — рядки з табуляціями й підсумок людини', JSON.stringify(R.copy1));
+ok(R.back === '' && /Аня, шт\tБогдана Сам, шт\tРазом, шт/.test(R.copyAll) && /^Разом\t21\t2\t23\t5\t$/m.test(R.copyAll), 'ще раз на ту саму людину — знову «Усі»; копія з усіма', JSON.stringify(R.copyAll));
+
+console.log('═══ 3. ДНІ / ТИЖНІ / МІСЯЦІ ═══');
+ok(R.week.head === 'Тиждень' && /^тиждень з \d\d\.\d\d/.test(R.week.first) && R.week.sum === 23 && R.week.on === 'Тижні',
+  'тижні: рядок — «тиждень з ДД.ММ», штук ті самі 23', JSON.stringify(R.week));
+ok(R.month.head === 'Місяць' && R.month.rows >= 1 && R.month.rows <= 2 && R.month.sum === 23, 'місяці: ті самі 23 шт', JSON.stringify(R.month));
+ok(R.dayAgain === 'День', 'назад на дні', R.dayAgain);
+
+console.log('═══ 4. ЛИШЕ ВЛАСНИК ═══');
+ok(R.notOwner.html === '' && R.notOwner.hidden && R.shownAgain, 'менеджер (і будь-хто, крім власника) блоку не бачить', JSON.stringify(R.notOwner));
 ok(R.writes === 0, 'нічого не пише в базу', String(R.writes));
 ok(/фіксацій немає/.test(R.empty), 'порожній період — словами', R.empty.slice(0, 200));
 
