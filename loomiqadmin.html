@@ -8503,32 +8503,32 @@ IT-компанія | 60 виробів | Худі з вишивкою для к
 <!-- Firebase SDK (compat) -->
 <!-- Рушій цін — один на сайт, адмінку й сторінку пропозиції -->
 <!-- Випадаючі списки одного вигляду на весь Loomiq -->
-<script src="loomiq-select.js?v=7d71469147"></script>
-<script src="loomiq-fingerprint.js?v=7d71469147"></script>
-<script src="loomiq-pricing.js?v=7d71469147"></script>
+<script src="loomiq-select.js?v=502490638a"></script>
+<script src="loomiq-fingerprint.js?v=502490638a"></script>
+<script src="loomiq-pricing.js?v=502490638a"></script>
 <!-- Грошове ядро: єдине місце, де рахується «скільки сплачено», і Звірка.
      Правила стереже tests/money-core.mjs — без нього коміт не пройде. -->
-<script src="loomiq-money-core.js?v=7d71469147"></script>
+<script src="loomiq-money-core.js?v=502490638a"></script>
 <!-- Дизайн-відділ: модель контуру й екрани. Окремим файлом, бо це окремий
      цикл роботи зі своїми станами — тримати його в адмінці разом із
      продажами означало б мішати два різні життя одного замовлення. -->
-<script src="loomiq-design.js?v=7d71469147"></script>
-<script src="loomiq-mock.js?v=7d71469147"></script>
+<script src="loomiq-design.js?v=502490638a"></script>
+<script src="loomiq-mock.js?v=502490638a"></script>
 <!-- Підбір ниток до зображення для графічних дизайнерів: зводить картинку до
      кольорів наших ниток і трасує в SVG з прибитою палітрою. Бібліотека
      трасування — перед ним. -->
-<script src="imagetracer.js?v=7d71469147"></script>
+<script src="imagetracer.js?v=502490638a"></script>
 <!-- Діалог: Telegram і Instagram/Sitniks, вікно переписки, розділи «Чати».
      Окремим файлом (19.10): переписка — найвразливіше місце адмінки, і
      зміни в картках чи грошах не мають її зачіпати. Стереже
      tests/chat-guard.mjs. Іде перед основним скриптом: той кличе його. -->
-<script src="loomiq-chat.js?v=7d71469147"></script>
-<script src="loomiq-threads.js?v=7d71469147"></script>
+<script src="loomiq-chat.js?v=502490638a"></script>
+<script src="loomiq-threads.js?v=502490638a"></script>
 <!-- Малювальник карток для Direct. Доти він жив лише у вікні пропозиції, і
      картки можна було тільки завантажити собі на диск, а тоді вручну
      перекинути в месенджер. Тепер їх надсилають прямо з розмови, тож
      малювати їх має те саме місце, звідки надсилають. -->
-<script src="loomiq-cards.js?v=7d71469147"></script>
+<script src="loomiq-cards.js?v=502490638a"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -8573,8 +8573,8 @@ IT-компанія | 60 виробів | Худі з вишивкою для к
    адмінка обходить кеш вкладених сторінок. Вона міняється щоразу, тож
    порівнювати з нею версію збірки безглуздо — а однакові імена в одній
    області видимості просто затирають одне одного. */
-var LQ_VER = '7d71469147';
-var LQ_VER_AT = '2026-11-30T16:34:04Z';
+var LQ_VER = '502490638a';
+var LQ_VER_AT = '2026-11-30T23:21:20Z';
 /* ЗАСЛОНА «ВИЙШЛО ОНОВЛЕННЯ» (27.10, Андрій: «на весь екран усе
    заблюрюється і висить кнопка «Оновити», щоб ніхто не міг працювати в
    старій версії»). Стара вкладка, що живе днями, пише картки старим кодом і
@@ -12239,12 +12239,18 @@ let finAn = { tab:'acc', dir:'b2c', per:'' };
 
    Місяць — одиниця, у якій про це думають: реклама йде місячним бюджетом,
    зарплата місячна, і «за останні 30 днів» ні з чим не порівняти. */
+/* Місяці — за київським часом (01.12, 01:19 Києва: годинник пристрою в UTC
+   ще показував 30.11, «поточним» ставав листопад, а дні рухів (`anDayOf`)
+   уже київські — грудневі гроші в період не потрапляли). */
 function finMonths(n){
   const out = [];
-  const d = new Date();
+  let ym = '';
+  try{ ym = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Kyiv', year:'numeric', month:'2-digit' }).format(new Date()).slice(0, 7); }catch(e){}
+  if(!/^\d{4}-\d{2}$/.test(ym)){ const d0 = new Date(); ym = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0'); }
+  let y = +ym.slice(0, 4), m = +ym.slice(5, 7);
   for(let i = 0; i < (n || 12); i++){
-    out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
-    d.setMonth(d.getMonth() - 1);
+    out.push(y + '-' + String(m).padStart(2, '0'));
+    if(--m < 1){ m = 12; y--; }
   }
   return out;
 }
@@ -41827,12 +41833,11 @@ async function init(){
     var ms = document.getElementById('an-month');
     if(!ms) return;
     var назви = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-    var d = new Date(), opts = ['<option value="">або місяць…</option>'];
-    for(var i = 0; i < 12; i++){
-      var m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-      opts.push('<option value="' + m + '">' + назви[d.getMonth()] + ' ' + d.getFullYear() + '</option>');
-      d.setMonth(d.getMonth() - 1);
-    }
+    var opts = ['<option value="">або місяць…</option>'];
+    /* Київські місяці, як і дні рухів (`finMonths`). */
+    finMonths(12).forEach(function(m){
+      opts.push('<option value="' + m + '">' + назви[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) + '</option>');
+    });
     ms.innerHTML = opts.join('');
     ms.addEventListener('change', function(){
       AN.month = ms.value || '';
