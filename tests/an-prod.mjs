@@ -160,6 +160,12 @@ const R = await p.evaluate(async () => {
   r.month = { head: tbl()[0][0], rows: box.querySelectorAll('tbody tr').length, sum: sum() };
   box.querySelector('[data-anp-by="day"]').click();
   r.dayAgain = tbl()[0][0];
+  /* Підписи країв періоду (рік — поточний, у тесті 2026). */
+  const Y = String(new Date().getFullYear());
+  const L = (k, by, f, t) => anProdLabel(k.replace(/^2026/, Y), by, f.replace(/^2026/, Y), t.replace(/^2026/, Y));
+  r.labels = { wFull: L('2026-11-23', 'week', '2026-11-01', '2026-11-30'), wCut: L('2026-11-23', 'week', '2026-11-24', '2026-11-29'),
+    mFull: L('2026-11', 'month', '2026-11-01', '2026-11-30'), mCut: L('2026-09', 'month', '2026-09-02', '2026-11-30'),
+    wEnd: L('2026-11-30', 'week', '2026-11-01', '2026-12-01') };
   r.writes = пише + (window.__UPDATES || []).length - upd0;
   /* Не власник — блоку немає. */
   const роль = window.myRole;
@@ -198,8 +204,11 @@ ok(/^Передано у виробництво · Аня · /.test(R.copy1) && 
 ok(R.back === '' && /Аня, шт\tБогдана Сам, шт\tРазом, шт/.test(R.copyAll) && /^Разом\t21\t2\t23\t5\t$/m.test(R.copyAll), 'ще раз на ту саму людину — знову «Усі»; копія з усіма', JSON.stringify(R.copyAll));
 
 console.log('═══ 3. ДНІ / ТИЖНІ / МІСЯЦІ ═══');
-ok(R.week.head === 'Тиждень' && /^тиждень з \d\d\.\d\d/.test(R.week.first) && R.week.sum === 23 && R.week.on === 'Тижні',
-  'тижні: рядок — «тиждень з ДД.ММ», штук ті самі 23', JSON.stringify(R.week));
+ok(R.week.head === 'Тиждень' && /^тиждень \d\d\.\d\d–\d\d\.\d\d/.test(R.week.first) && R.week.sum === 23 && R.week.on === 'Тижні',
+  'тижні: рядок — «тиждень ДД.ММ–ДД.ММ», штук ті самі 23', JSON.stringify(R.week));
+ok(R.labels.wFull === 'тиждень 23.11–29.11' && R.labels.wCut === 'тиждень 24.11–29.11 · неповний' &&
+   R.labels.mFull === 'листопад' && R.labels.mCut === 'вересень 02.09–30.09 · неповний' && R.labels.wEnd === 'тиждень 30.11–01.12 · неповний',
+  'крайній тиждень чи місяць, що в період влазить частково, — справжні дати й «неповний»', JSON.stringify(R.labels));
 ok(R.month.head === 'Місяць' && R.month.rows >= 1 && R.month.rows <= 2 && R.month.sum === 23, 'місяці: ті самі 23 шт', JSON.stringify(R.month));
 ok(R.dayAgain === 'День', 'назад на дні', R.dayAgain);
 

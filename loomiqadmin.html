@@ -8503,32 +8503,32 @@ IT-компанія | 60 виробів | Худі з вишивкою для к
 <!-- Firebase SDK (compat) -->
 <!-- Рушій цін — один на сайт, адмінку й сторінку пропозиції -->
 <!-- Випадаючі списки одного вигляду на весь Loomiq -->
-<script src="loomiq-select.js?v=a02b65346a"></script>
-<script src="loomiq-fingerprint.js?v=a02b65346a"></script>
-<script src="loomiq-pricing.js?v=a02b65346a"></script>
+<script src="loomiq-select.js?v=7d71469147"></script>
+<script src="loomiq-fingerprint.js?v=7d71469147"></script>
+<script src="loomiq-pricing.js?v=7d71469147"></script>
 <!-- Грошове ядро: єдине місце, де рахується «скільки сплачено», і Звірка.
      Правила стереже tests/money-core.mjs — без нього коміт не пройде. -->
-<script src="loomiq-money-core.js?v=a02b65346a"></script>
+<script src="loomiq-money-core.js?v=7d71469147"></script>
 <!-- Дизайн-відділ: модель контуру й екрани. Окремим файлом, бо це окремий
      цикл роботи зі своїми станами — тримати його в адмінці разом із
      продажами означало б мішати два різні життя одного замовлення. -->
-<script src="loomiq-design.js?v=a02b65346a"></script>
-<script src="loomiq-mock.js?v=a02b65346a"></script>
+<script src="loomiq-design.js?v=7d71469147"></script>
+<script src="loomiq-mock.js?v=7d71469147"></script>
 <!-- Підбір ниток до зображення для графічних дизайнерів: зводить картинку до
      кольорів наших ниток і трасує в SVG з прибитою палітрою. Бібліотека
      трасування — перед ним. -->
-<script src="imagetracer.js?v=a02b65346a"></script>
+<script src="imagetracer.js?v=7d71469147"></script>
 <!-- Діалог: Telegram і Instagram/Sitniks, вікно переписки, розділи «Чати».
      Окремим файлом (19.10): переписка — найвразливіше місце адмінки, і
      зміни в картках чи грошах не мають її зачіпати. Стереже
      tests/chat-guard.mjs. Іде перед основним скриптом: той кличе його. -->
-<script src="loomiq-chat.js?v=a02b65346a"></script>
-<script src="loomiq-threads.js?v=a02b65346a"></script>
+<script src="loomiq-chat.js?v=7d71469147"></script>
+<script src="loomiq-threads.js?v=7d71469147"></script>
 <!-- Малювальник карток для Direct. Доти він жив лише у вікні пропозиції, і
      картки можна було тільки завантажити собі на диск, а тоді вручну
      перекинути в месенджер. Тепер їх надсилають прямо з розмови, тож
      малювати їх має те саме місце, звідки надсилають. -->
-<script src="loomiq-cards.js?v=a02b65346a"></script>
+<script src="loomiq-cards.js?v=7d71469147"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -8573,8 +8573,8 @@ IT-компанія | 60 виробів | Худі з вишивкою для к
    адмінка обходить кеш вкладених сторінок. Вона міняється щоразу, тож
    порівнювати з нею версію збірки безглуздо — а однакові імена в одній
    області видимості просто затирають одне одного. */
-var LQ_VER = 'a02b65346a';
-var LQ_VER_AT = '2026-11-30T16:14:56Z';
+var LQ_VER = '7d71469147';
+var LQ_VER_AT = '2026-11-30T16:34:04Z';
 /* ЗАСЛОНА «ВИЙШЛО ОНОВЛЕННЯ» (27.10, Андрій: «на весь екран усе
    заблюрюється і висить кнопка «Оновити», щоб ніхто не міг працювати в
    старій версії»). Стара вкладка, що живе днями, пише картки старим кодом і
@@ -13070,11 +13070,29 @@ function anProdKey(day, by){
   t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
   return t.toISOString().slice(0, 10);
 }
-function anProdLabel(key, by){
+/* Крайній тиждень чи місяць періоду буває неповним (період «7 днів» з
+   вівторка — тиждень з понеділка без понеділка): тоді в підписі справжні
+   дати з періоду й «неповний», щоб не порівнювали обрізаний з цілим.
+   `from`/`to` — перший і останній день періоду («РРРР-ММ-ДД»). */
+function anProdLabel(key, by, from, to){
   const рік = y => (y === String(new Date().getFullYear()) ? '' : ' ' + y);
-  if(by === 'month'){ const [y, m] = key.split('-'); return AN_PROD_MONTHS[(+m || 1) - 1] + рік(y); }
-  const [y, m, dd] = key.split('-');
-  return (by === 'week' ? 'тиждень з ' : '') + dd + '.' + m + (y === String(new Date().getFullYear()) ? '' : '.' + y);
+  const дм = d => d.slice(8, 10) + '.' + d.slice(5, 7);
+  if(by === 'day'){ const [y, m, dd] = key.split('-'); return dd + '.' + m + (y === String(new Date().getFullYear()) ? '' : '.' + y); }
+  let a, b, назва;
+  if(by === 'month'){
+    const [y, m] = key.split('-');
+    a = key + '-01';
+    b = new Date(Date.UTC(+y, +m, 0)).toISOString().slice(0, 10);
+    назва = AN_PROD_MONTHS[(+m || 1) - 1] + рік(y);
+  }else{
+    a = key;
+    const t = new Date(Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10) + 6));
+    b = t.toISOString().slice(0, 10);
+    назва = 'тиждень ' + дм(a) + '–' + дм(b) + рік(key.slice(0, 4));
+  }
+  const с = from && from > a ? from : a, по = to && to < b ? to : b;
+  if(с === a && по === b) return назва;
+  return (by === 'month' ? назва + ' ' : 'тиждень ') + дм(с) + '–' + дм(по) + ' · неповний';
 }
 function anProdRows(days){
   const set = {};
@@ -13098,7 +13116,7 @@ function anProdRows(days){
   });
   return out;
 }
-function anProdTable(rows, who, by){
+function anProdTable(rows, who, by, from, to){
   by = by || 'day';
   const люди = {};
   rows.forEach(r => {
@@ -13120,7 +13138,7 @@ function anProdTable(rows, who, by){
     const заРядок = мої.filter(r => anProdKey(r.day, by) === k);
     const ном = [];
     заРядок.forEach(r => { if(!ном.some(x => x.orderId === r.orderId)) ном.push(r); });
-    return { day: k, label: anProdLabel(k, by),
+    return { day: k, label: anProdLabel(k, by, from, to),
       cells: колонки.map(p => заРядок.filter(r => r.by === p.by).reduce((a, r) => a + r.qty, 0)),
       qty: заРядок.reduce((a, r) => a + r.qty, 0), n: заРядок.length, orders: ном };
   });
@@ -13137,9 +13155,10 @@ function renderAnProd(days, month){
   const E = escapeHtml;
   const by = AN_PROD_BY.some(x => x[0] === AN_PROD.by) ? AN_PROD.by : 'day';
   const rows = anProdRows(days);
-  const all = anProdTable(rows, '', by);
+  const межі = (days || []).slice().sort(), від = межі[0] || '', до = межі[межі.length - 1] || '';
+  const all = anProdTable(rows, '', by, від, до);
   if(AN_PROD.who && !all.список.some(p => p.by === AN_PROD.who)) AN_PROD.who = '';
-  const t = AN_PROD.who ? anProdTable(rows, AN_PROD.who, by) : all;
+  const t = AN_PROD.who ? anProdTable(rows, AN_PROD.who, by, від, до) : all;
   const чис = v => String(v).replace('.', ',');
   box.innerHTML = `
     <div class="anp-top">
