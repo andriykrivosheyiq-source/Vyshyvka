@@ -132,7 +132,7 @@ ok(b2cN[0] === '2' && b2cN[1] === '2300₴' && b2cN[2] === '1800₴', 'B2C за 
 console.log('\n═══ ЗАГАЛЬНА: ГРОШІ ЗАРАЗ, ЗА ПЕРІОД І ЗВІДКИ ═══');
 await p.click('#an-tabs [data-an-top="all"]'); await p.waitForTimeout(150);
 /* Поточний місяць — тим самим перемикачем, що й дні. */
-const M = await p.evaluate(() => finMonths(1)[0]);
+const M = await p.evaluate(() => anMonths(1)[0]);   // київський місяць, як у перемикачі
 await p.selectOption('#an-month', M);
 await p.waitForTimeout(2500);
 const зага = await p.evaluate(() => {
