@@ -46,7 +46,9 @@ const CONTENT = {
   products: { retail: { tee: 600, hoodie: 1200 }, retailReady: { tee: 450, hoodie: 950 },
               retailCost: { tee: 300, hoodie: 600 }, retailCostReady: { tee: 250, hoodie: 520 } }
 };
-const СТАРО = '2026-09-01T10:00:00.000Z', СВІЖО = '2026-10-21T10:00:00.000Z';
+/* Дати — від сьогодні (30.11: зашиті 21.10 «свіже» за місяць стало старим, і
+   тест упав сам собою). Старе — 90 днів тому, свіже — 2 дні тому. */
+const СТАРО = new Date(Date.now() - 90 * 864e5).toISOString(), СВІЖО = new Date(Date.now() - 2 * 864e5).toISOString();
 const ORDERS = [
   { id:'1', orderId:'1000001', type:'client', dir:'b2b', name:'Завершене давно', status:'done', site:'main', payments:[], hist:[], createdAt:СТАРО, touchedAt:СТАРО, totalPrice: 0, items:[] },
   { id:'2', orderId:'1000002', type:'client', dir:'b2b', name:'У роботі давно', status:'kp', site:'main', payments:[], hist:[], createdAt:СТАРО, touchedAt:СТАРО, totalPrice: 0, items:[] },
@@ -140,7 +142,7 @@ console.log('');
 console.log('═══ 2. ЩОДЕННИЙ ПРОХІД: ЩО ДОЗРІЛО — В АРХІВ ═══');
 const прох = await p.evaluate(async () => {
   payLoaded = true; payments = [];
-  const now = Date.parse('2026-10-23T12:00:00.000Z');
+  const now = Date.now();
   const pick = {}; orders.forEach(o => { pick[o.orderId] = archPick(o, now); });
   const n = await archSweep(true);                 // лише з force: автоматичний прохід вимкнено
   const auto = await archSweep();

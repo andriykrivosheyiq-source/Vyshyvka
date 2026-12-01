@@ -6012,6 +6012,11 @@
   .anp-chip b{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
   .anp-chip i{font-style:normal;font-size:11px;color:var(--muted);}
   .anp-chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);}
+  .anp-by{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+  .anp-byb{all:unset;cursor:pointer;padding:6px 10px;font-size:12px;color:var(--ink-soft);}
+  .anp-byb + .anp-byb{border-left:1px solid var(--line);}
+  .anp-byb.on{background:var(--ink);color:#fff;}
+  .anp-byb:focus-visible{outline:2px solid var(--accent);}
   .anp-chip:focus-visible{outline:2px solid var(--accent);}
   .anp-scroll{overflow-x:auto;}
   .anp-t tfoot td{font-weight:800;border-top:1px solid var(--line);}
@@ -8498,32 +8503,32 @@ IT-компанія | 60 виробів | Худі з вишивкою для к
 <!-- Firebase SDK (compat) -->
 <!-- Рушій цін — один на сайт, адмінку й сторінку пропозиції -->
 <!-- Випадаючі списки одного вигляду на весь Loomiq -->
-<script src="loomiq-select.js?v=339af6056b"></script>
-<script src="loomiq-fingerprint.js?v=339af6056b"></script>
-<script src="loomiq-pricing.js?v=339af6056b"></script>
+<script src="loomiq-select.js?v=f1ce4d8f79"></script>
+<script src="loomiq-fingerprint.js?v=f1ce4d8f79"></script>
+<script src="loomiq-pricing.js?v=f1ce4d8f79"></script>
 <!-- Грошове ядро: єдине місце, де рахується «скільки сплачено», і Звірка.
      Правила стереже tests/money-core.mjs — без нього коміт не пройде. -->
-<script src="loomiq-money-core.js?v=339af6056b"></script>
+<script src="loomiq-money-core.js?v=f1ce4d8f79"></script>
 <!-- Дизайн-відділ: модель контуру й екрани. Окремим файлом, бо це окремий
      цикл роботи зі своїми станами — тримати його в адмінці разом із
      продажами означало б мішати два різні життя одного замовлення. -->
-<script src="loomiq-design.js?v=339af6056b"></script>
-<script src="loomiq-mock.js?v=339af6056b"></script>
+<script src="loomiq-design.js?v=f1ce4d8f79"></script>
+<script src="loomiq-mock.js?v=f1ce4d8f79"></script>
 <!-- Підбір ниток до зображення для графічних дизайнерів: зводить картинку до
      кольорів наших ниток і трасує в SVG з прибитою палітрою. Бібліотека
      трасування — перед ним. -->
-<script src="imagetracer.js?v=339af6056b"></script>
+<script src="imagetracer.js?v=f1ce4d8f79"></script>
 <!-- Діалог: Telegram і Instagram/Sitniks, вікно переписки, розділи «Чати».
      Окремим файлом (19.10): переписка — найвразливіше місце адмінки, і
      зміни в картках чи грошах не мають її зачіпати. Стереже
      tests/chat-guard.mjs. Іде перед основним скриптом: той кличе його. -->
-<script src="loomiq-chat.js?v=339af6056b"></script>
-<script src="loomiq-threads.js?v=339af6056b"></script>
+<script src="loomiq-chat.js?v=f1ce4d8f79"></script>
+<script src="loomiq-threads.js?v=f1ce4d8f79"></script>
 <!-- Малювальник карток для Direct. Доти він жив лише у вікні пропозиції, і
      картки можна було тільки завантажити собі на диск, а тоді вручну
      перекинути в месенджер. Тепер їх надсилають прямо з розмови, тож
      малювати їх має те саме місце, звідки надсилають. -->
-<script src="loomiq-cards.js?v=339af6056b"></script>
+<script src="loomiq-cards.js?v=f1ce4d8f79"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -8568,8 +8573,8 @@ IT-компанія | 60 виробів | Худі з вишивкою для к
    адмінка обходить кеш вкладених сторінок. Вона міняється щоразу, тож
    порівнювати з нею версію збірки безглуздо — а однакові імена в одній
    області видимості просто затирають одне одного. */
-var LQ_VER = '339af6056b';
-var LQ_VER_AT = '2026-11-11T13:42:49Z';
+var LQ_VER = 'f1ce4d8f79';
+var LQ_VER_AT = '2026-11-30T23:55:51Z';
 /* ЗАСЛОНА «ВИЙШЛО ОНОВЛЕННЯ» (27.10, Андрій: «на весь екран усе
    заблюрюється і висить кнопка «Оновити», щоб ніхто не міг працювати в
    старій версії»). Стара вкладка, що живе днями, пише картки старим кодом і
@@ -12243,6 +12248,23 @@ function finMonths(n){
   }
   return out;
 }
+/* Місяці Аналітики — за київським часом (01.12, 01:19 Києва: годинник
+   пристрою в UTC ще показував 30.11, «поточним» ставав листопад, а дні рухів
+   (`anDayOf`) уже київські — грудневі гроші в період не потрапляли).
+   Лише для перемикача місяців Аналітики; `finMonths` (зарплати, Фінанси)
+   лишається, як був — там ключі місяця рахуються інакше. */
+function anMonths(n){
+  const out = [];
+  let ym = '';
+  try{ ym = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Kyiv', year:'numeric', month:'2-digit' }).format(new Date()).slice(0, 7); }catch(e){}
+  if(!/^\d{4}-\d{2}$/.test(ym)) return finMonths(n);
+  let y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+  for(let i = 0; i < (n || 12); i++){
+    out.push(y + '-' + String(m).padStart(2, '0'));
+    if(--m < 1){ m = 12; y--; }
+  }
+  return out;
+}
 function finMonthLabel(m){
   const [y, mm] = String(m || '').split('-');
   const назви = ['Січень','Лютий','Березень','Квітень','Травень','Червень',
@@ -13045,9 +13067,50 @@ function renderFinAn(days, month){
    (той самий запис ставить і «Підтвердити одяг»). Кожна позиція — раз, тій
    людині й того дня, коли зафіксовано востаннє (зняли й поставили знову —
    рахується остання); штуки — `u.qty`; перед і спина — одна позиція. Не
-   рахуємо: DTF, відмови (`status:'cancel'`), чернетки, надгробки, B2B.
+   рахуємо: чернетки, надгробки, B2B.
+   30.11, Андрій: «головне — у штуках… DTF теж рахуємо… відмова після
+   фіксації — якщо передали, то передали… кожному менеджеру не показувати,
+   тільки мені, власнику». Тож DTF і замовлення, що потім пішли у відмову,
+   рахуються; блок бачить лише власник (`myRole() === 'owner'`); підсумок
+   можна групувати по днях, тижнях і місяцях (`AN_PROD.by`), а в кожної
+   людини — штуки, замовлення, позиції, днів з фіксаціями, штук за день.
    Лише читання з памʼяті: жодного запиту й жодного запису. */
-const AN_PROD = { who: '' };
+const AN_PROD = { who: '', by: 'day' };
+const AN_PROD_BY = [['day', 'Дні'], ['week', 'Тижні'], ['month', 'Місяці']];
+const AN_PROD_MONTHS = ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+/* Ключ рядка таблиці: день як є, тиждень — понеділок цього тижня, місяць — «РРРР-ММ». */
+function anProdKey(day, by){
+  if(by === 'month') return day.slice(0, 7);
+  if(by !== 'week') return day;
+  const [y, m, d] = day.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+  return t.toISOString().slice(0, 10);
+}
+/* Крайній тиждень чи місяць періоду буває неповним (період «7 днів» з
+   вівторка — тиждень з понеділка без понеділка): тоді в підписі справжні
+   дати з періоду й «неповний», щоб не порівнювали обрізаний з цілим.
+   `from`/`to` — перший і останній день періоду («РРРР-ММ-ДД»). */
+function anProdLabel(key, by, from, to){
+  const рік = y => (y === String(new Date().getFullYear()) ? '' : ' ' + y);
+  const дм = d => d.slice(8, 10) + '.' + d.slice(5, 7);
+  if(by === 'day'){ const [y, m, dd] = key.split('-'); return dd + '.' + m + (y === String(new Date().getFullYear()) ? '' : '.' + y); }
+  let a, b, назва;
+  if(by === 'month'){
+    const [y, m] = key.split('-');
+    a = key + '-01';
+    b = new Date(Date.UTC(+y, +m, 0)).toISOString().slice(0, 10);
+    назва = AN_PROD_MONTHS[(+m || 1) - 1] + рік(y);
+  }else{
+    a = key;
+    const t = new Date(Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10) + 6));
+    b = t.toISOString().slice(0, 10);
+    назва = 'тиждень ' + дм(a) + '–' + дм(b) + рік(key.slice(0, 4));
+  }
+  const с = from && from > a ? from : a, по = to && to < b ? to : b;
+  if(с === a && по === b) return назва;
+  return (by === 'month' ? назва + ' ' : 'тиждень ') + дм(с) + '–' + дм(по) + ' · неповний';
+}
 function anProdRows(days){
   const set = {};
   (days || []).forEach(d => { set[d] = 1; });
@@ -13058,10 +13121,10 @@ function anProdRows(days){
     const j = designJobs[k];
     if(!j || j.gone || j.draft || j.kind || !Array.isArray(j.units)) return;
     const o = заНомером.get(String(j.orderId || k));
-    if(!o || o.draft || orderDir(o) !== 'b2c' || o.status === 'cancel') return;
+    if(!o || o.draft || orderDir(o) !== 'b2c') return;
     j.units.forEach(u => {
       const c = u && u.confirmed;
-      if(!c || !c.at || u.tech === 'dtf') return;
+      if(!c || !c.at) return;
       const day = anDayOf(c.at);
       if(!set[day]) return;
       out.push({ day, by: String(c.by || '').trim().toLowerCase(), qty: Math.max(0, Math.round(+u.qty || 0)),
@@ -13070,46 +13133,63 @@ function anProdRows(days){
   });
   return out;
 }
-function anProdTable(rows, who){
+function anProdTable(rows, who, by, from, to){
+  by = by || 'day';
   const люди = {};
-  rows.forEach(r => { (люди[r.by] = люди[r.by] || { by: r.by, qty: 0, n: 0 }); люди[r.by].qty += r.qty; люди[r.by].n++; });
-  const список = Object.keys(люди).map(k => люди[k]).sort((a, b) => b.qty - a.qty || a.by.localeCompare(b.by));
+  rows.forEach(r => {
+    const x = (люди[r.by] = люди[r.by] || { by: r.by, qty: 0, n: 0, ords: {}, days: {} });
+    x.qty += r.qty; x.n++; x.ords[r.orderId] = 1; x.days[r.day] = 1;
+  });
+  const список = Object.keys(люди).map(k => {
+    const x = люди[k], зам = Object.keys(x.ords).length, днів = Object.keys(x.days).length;
+    return { by: x.by, qty: x.qty, n: x.n, orders: зам, days: днів,
+      perDay: днів ? Math.round(x.qty / днів * 10) / 10 : 0, perOrder: зам ? Math.round(x.qty / зам * 10) / 10 : 0 };
+  }).sort((a, b) => b.qty - a.qty || a.by.localeCompare(b.by));
   const імʼя = e => e ? (personName(e) || e) : 'невідомо';
   const мої = who ? rows.filter(r => r.by === who) : rows;
-  const дні = Array.from(new Set(мої.map(r => r.day))).sort().reverse();
+  const ключі = Array.from(new Set(мої.map(r => anProdKey(r.day, by)))).sort().reverse();
   const колонки = who ? [] : список;
-  const head = ['День'].concat(колонки.map(p => імʼя(p.by)), [who ? 'Штук' : 'Разом', 'Позицій', 'Замовлення']);
-  const body = дні.map(d => {
-    const зaДень = мої.filter(r => r.day === d);
+  const head = [by === 'month' ? 'Місяць' : by === 'week' ? 'Тиждень' : 'День']
+    .concat(колонки.map(p => імʼя(p.by) + ', шт'), [who ? 'Штук' : 'Разом, шт', 'Позицій', 'Замовлення']);
+  const body = ключі.map(k => {
+    const заРядок = мої.filter(r => anProdKey(r.day, by) === k);
     const ном = [];
-    зaДень.forEach(r => { if(!ном.some(x => x.orderId === r.orderId)) ном.push(r); });
-    return { day: d,
-      cells: колонки.map(p => зaДень.filter(r => r.by === p.by).reduce((a, r) => a + r.qty, 0)),
-      qty: зaДень.reduce((a, r) => a + r.qty, 0), n: зaДень.length, orders: ном };
+    заРядок.forEach(r => { if(!ном.some(x => x.orderId === r.orderId)) ном.push(r); });
+    return { day: k, label: anProdLabel(k, by, from, to),
+      cells: колонки.map(p => заРядок.filter(r => r.by === p.by).reduce((a, r) => a + r.qty, 0)),
+      qty: заРядок.reduce((a, r) => a + r.qty, 0), n: заРядок.length, orders: ном };
   });
   return { список, head, body, total: { cells: колонки.map(p => p.qty), qty: мої.reduce((a, r) => a + r.qty, 0), n: мої.length }, імʼя };
 }
+/* Лише власник (30.11): ні менеджерам, ні з доступом «Аналітика». */
+function anProdMay(){ try{ return myRole() === 'owner'; }catch(e){ return false; } }
 function renderAnProd(days, month){
   const box = document.getElementById('an-prod');
   if(!box) return;
+  const card = box.closest('.anp-card');
+  if(!anProdMay()){ box.innerHTML = ''; if(card) card.hidden = true; return; }
+  if(card) card.hidden = false;
   const E = escapeHtml;
+  const by = AN_PROD_BY.some(x => x[0] === AN_PROD.by) ? AN_PROD.by : 'day';
   const rows = anProdRows(days);
-  const all = anProdTable(rows, '');
+  const межі = (days || []).slice().sort(), від = межі[0] || '', до = межі[межі.length - 1] || '';
+  const all = anProdTable(rows, '', by, від, до);
   if(AN_PROD.who && !all.список.some(p => p.by === AN_PROD.who)) AN_PROD.who = '';
-  const t = AN_PROD.who ? anProdTable(rows, AN_PROD.who) : all;
-  const дн = d => { const [y, m, dd] = d.split('-'); return dd + '.' + m + (y === String(new Date().getFullYear()) ? '' : '.' + y); };
+  const t = AN_PROD.who ? anProdTable(rows, AN_PROD.who, by, від, до) : all;
+  const чис = v => String(v).replace('.', ',');
   box.innerHTML = `
     <div class="anp-top">
-      <div class="an-h" style="margin:0">Передано у виробництво</div>
+      <div class="an-h" style="margin:0">Передано у виробництво — штуки</div>
       <select class="anp-who" data-anp-who title="Чиї фіксації показати">
         <option value="">Усі</option>${all.список.map(p => `<option value="${E(p.by)}"${p.by === AN_PROD.who ? ' selected' : ''}>${E(all.імʼя(p.by))} · ${p.qty} шт</option>`).join('')}
       </select>
+      <span class="anp-by">${AN_PROD_BY.map(x => `<button type="button" class="anp-byb${x[0] === by ? ' on' : ''}" data-anp-by="${x[0]}">${x[1]}</button>`).join('')}</span>
       <button type="button" class="btn btn-ghost anp-copy" data-anp-copy${t.body.length ? '' : ' disabled'}>Скопіювати таблицю</button>
     </div>
-    <div class="anp-sub">Штуки одягу за «✓ Фіксація» акаунт-менеджера, днем натиску. Кожна позиція — раз (перед і спина — одна), без DTF і відмов.</div>
-    ${all.список.length ? `<div class="anp-chips">${all.список.map(p => `<button type="button" class="anp-chip${p.by === AN_PROD.who ? ' on' : ''}" data-anp-pick="${E(p.by)}"><span>${E(all.імʼя(p.by))}</span><b>${p.qty} шт</b><i>${p.n} поз.</i></button>`).join('')}</div>` : ''}
+    <div class="anp-sub">Штуки одягу (одиниці), які людина передала в роботу кнопкою «✓ Фіксація» — днем натиску. Кожна позиція — раз (перед і спина на одній речі — одна штука); вишивка й DTF; відмова після фіксації штук не знімає. Бачить лише власник.</div>
+    ${all.список.length ? `<div class="anp-chips">${all.список.map(p => `<button type="button" class="anp-chip${p.by === AN_PROD.who ? ' on' : ''}" data-anp-pick="${E(p.by)}"><span>${E(all.імʼя(p.by))}</span><b>${p.qty} шт</b><i>${p.orders} замовл. · ${p.n} поз.</i><i>${p.days} дн. · ≈${чис(p.perDay)} шт/день · ${чис(p.perOrder)} шт/замовл.</i></button>`).join('')}</div>` : ''}
     <div class="anp-scroll"><table class="an-t anp-t"><thead><tr>${t.head.map(h => `<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${
-      t.body.length ? t.body.map(r => `<tr><td>${E(дн(r.day))}</td>${r.cells.map(c => `<td>${c || '<span class="anp-0">—</span>'}</td>`).join('')}<td><b>${r.qty}</b></td><td>${r.n}</td><td class="anp-nos">${
+      t.body.length ? t.body.map(r => `<tr><td>${E(r.label)}</td>${r.cells.map(c => `<td>${c || '<span class="anp-0">—</span>'}</td>`).join('')}<td><b>${r.qty}</b></td><td>${r.n}</td><td class="anp-nos">${
         r.orders.map(x => `<button type="button" class="anp-no" data-anp-no="${E(x.orderId)}" title="Відкрити картку">#${E(x.no)}</button>`).join('')}</td></tr>`).join('')
       : `<tr><td colspan="${t.head.length}" class="an-empty">За цей період фіксацій немає</td></tr>`}</tbody>${
       t.body.length ? `<tfoot><tr><td>Разом</td>${t.total.cells.map(c => `<td>${c}</td>`).join('')}<td><b>${t.total.qty}</b></td><td>${t.total.n}</td><td></td></tr></tfoot>` : ''}</table></div>`;
@@ -13117,13 +13197,18 @@ function renderAnProd(days, month){
   if(sel) sel.addEventListener('change', () => { AN_PROD.who = sel.value || ''; renderAnProd(days, month); });
   box.querySelectorAll('[data-anp-pick]').forEach(b => b.addEventListener('click', () => {
     AN_PROD.who = AN_PROD.who === b.dataset.anpPick ? '' : b.dataset.anpPick; renderAnProd(days, month); }));
+  box.querySelectorAll('[data-anp-by]').forEach(b => b.addEventListener('click', () => {
+    AN_PROD.by = b.dataset.anpBy; renderAnProd(days, month); }));
   box.querySelectorAll('[data-anp-no]').forEach(b => b.addEventListener('click', () => openByNo(b.dataset.anpNo)));
   const cp = box.querySelector('[data-anp-copy]');
   if(cp) cp.addEventListener('click', () => {
-    const лінії = [t.head.join('\t')].concat(t.body.map(r => [дн(r.day)].concat(r.cells, [r.qty, r.n, r.orders.map(x => '#' + x.no).join(' ')]).join('\t')),
+    const лінії = [t.head.join('\t')].concat(t.body.map(r => [r.label].concat(r.cells, [r.qty, r.n, r.orders.map(x => '#' + x.no).join(' ')]).join('\t')),
       [['Разом'].concat(t.total.cells, [t.total.qty, t.total.n, '']).join('\t')]);
+    const підсумок = (AN_PROD.who ? all.список.filter(p => p.by === AN_PROD.who) : all.список).map(p =>
+      all.імʼя(p.by) + '\t' + p.qty + ' шт\t' + p.orders + ' замовл.\t' + p.n + ' поз.\t' + p.days + ' дн.\t' + чис(p.perDay) + ' шт/день\t' + чис(p.perOrder) + ' шт/замовл.');
     const txt = (AN_PROD.who ? 'Передано у виробництво · ' + all.імʼя(AN_PROD.who) : 'Передано у виробництво') +
-      ' · ' + (days[0] || '') + ' — ' + (days[days.length - 1] || '') + '\n' + лінії.join('\n');
+      ' · ' + (days[0] || '') + ' — ' + (days[days.length - 1] || '') + '\n' + лінії.join('\n') +
+      (підсумок.length ? '\n\n' + підсумок.join('\n') : '');
     window.__anpCopied = txt;
     try{ navigator.clipboard.writeText(txt).then(() => toast('Таблицю скопійовано — вставте в Google Таблицю чи повідомлення'),
       () => toast('Не вдалось скопіювати')); }catch(e){ toast('Не вдалось скопіювати'); }
@@ -41759,12 +41844,11 @@ async function init(){
     var ms = document.getElementById('an-month');
     if(!ms) return;
     var назви = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-    var d = new Date(), opts = ['<option value="">або місяць…</option>'];
-    for(var i = 0; i < 12; i++){
-      var m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-      opts.push('<option value="' + m + '">' + назви[d.getMonth()] + ' ' + d.getFullYear() + '</option>');
-      d.setMonth(d.getMonth() - 1);
-    }
+    var opts = ['<option value="">або місяць…</option>'];
+    /* Київські місяці, як і дні рухів (`anMonths`). */
+    anMonths(12).forEach(function(m){
+      opts.push('<option value="' + m + '">' + назви[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) + '</option>');
+    });
     ms.innerHTML = opts.join('');
     ms.addEventListener('change', function(){
       AN.month = ms.value || '';
